@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2330">
+<title>Registro palestra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --ink: #1d2330; --muted: #5b6475; --line: #d9dde5; --bg: #f4f5f8; --card: #fff;
+    --yel: #fff6d6; --blue: #2f6fd6; --orange: #d6862f; --green: #2b8a4b; --red: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.35 system-ui, "Segoe UI", Roboto, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  button, input, select { font: inherit; color: inherit; }
+  main { padding: 0 12px calc(84px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+  h2 { font-size: 20px; margin: 16px 0 8px; }
+
+  /* barra in alto della seduta */
+  .testa { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff; margin: 0 -12px; padding: 10px 12px 10px; }
+  .testa .riga { display: flex; align-items: center; gap: 8px; }
+  .testa .titolo { flex: 1; text-align: center; min-width: 0; }
+  .testa .titolo b { display: block; font-size: 20px; }
+  .testa .titolo span { font-size: 14px; opacity: .85; }
+  .freccia { background: #2e3648; border: 0; color: #fff; width: 48px; height: 48px; border-radius: 12px; font-size: 22px; }
+  .scelte { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 6px; }
+  .scelte select, .data input { width: 100%; height: 40px; border-radius: 10px; border: 0; padding: 0 8px; background: #2e3648; color: #fff; }
+  .data { display: flex; gap: 6px; margin-top: 6px; align-items: center; font-size: 14px; }
+  .data label { opacity: .85; }
+  .data input { flex: 1; color-scheme: dark; }
+  .data button { height: 40px; border: 0; border-radius: 10px; background: #3b4560; color: #fff; padding: 0 12px; font-size: 14px; }
+
+  .avviso { background: #fff3cd; border: 1px solid #f0d58a; border-radius: 12px; padding: 10px 12px; margin: 12px 0 0; font-size: 15px; }
+  .avviso button { background: none; border: 0; color: var(--blue); font-weight: 700; padding: 0; text-decoration: underline; }
+
+  /* scheda esercizio */
+  .es { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 12px 0; }
+  .es h3 { font-size: 18px; margin: 0; display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+  .tipo { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; color: #fff; white-space: nowrap; }
+  .tipo.A { background: var(--blue); } .tipo.B { background: var(--orange); }
+  .tag { color: var(--green); font-size: 13px; font-weight: 600; }
+  .tag.sost { color: #b4462a; }
+  .obiettivo { font-size: 15px; margin-top: 4px; }
+  .regola { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .info { font-size: 14px; margin-top: 8px; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
+  .info div + div { margin-top: 3px; }
+  .info .cons b { font-size: 16px; }
+  .campi { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .campi label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); text-align: center; gap: 3px; }
+  .campi input { width: 100%; height: 50px; border: 1.5px solid #e3cf8a; background: var(--yel); border-radius: 10px; text-align: center; font-size: 20px; padding: 0 2px; }
+  .campi input::placeholder { color: #b7ab86; }
+  .campi input:focus { outline: none; border-color: var(--ink); background: #fff; }
+  .campi input.errato { border-color: var(--red); background: #fdecea; }
+  .ris { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; font-size: 15px; }
+  .esito { font-weight: 800; padding: 3px 10px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
+  td .esito { font-size: 13px; padding: 2px 6px; }
+  .esito.su { background: #c6efce; color: #006100; } .esito.ug { background: #ddebf7; color: #1f4e79; }
+  .esito.ti { background: #ffeb9c; color: #9c5700; } .esito.giu { background: #ffc7ce; color: #9c0006; }
+  .nota-avv { font-size: 13px; color: #9c5700; width: 100%; }
+  details.note { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  details.note summary { cursor: pointer; }
+
+  /* storico, gradini, backup */
+  select.grande { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); padding: 0 10px; background: #fff; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; margin-top: 10px; font-size: 14px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+  th { background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; }
+  td.sx, th.sx { text-align: left; }
+  td small { color: var(--muted); display: block; }
+  .vuoto { color: var(--muted); padding: 16px 0; }
+  .gr { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; grid-template-columns: 1fr 86px 104px; gap: 8px; align-items: center; }
+  .gr b { font-size: 15px; } .gr small { display: block; color: var(--muted); font-size: 12px; }
+  .gr input, .gr select { height: 44px; border-radius: 10px; border: 1.5px solid #e3cf8a; background: var(--yel); text-align: center; width: 100%; font-size: 16px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+  .box p { margin: 6px 0; }
+  .btn { display: block; width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; margin-top: 10px; }
+  .btn.chiaro { background: #e7eaf0; color: var(--ink); }
+  .btn.verde { background: var(--green); } .btn.rosso { background: var(--red); }
+  .piccolo { font-size: 14px; color: var(--muted); }
+  .guida h3 { margin: 14px 0 4px; font-size: 16px; }
+  .guida p, .guida li { font-size: 15px; }
+  .guida ul { padding-left: 20px; margin: 4px 0; }
+
+  /* barra in basso */
+  nav.tab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tab button { border: 0; background: none; height: 62px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  nav.tab button span { font-size: 21px; line-height: 1; }
+  nav.tab button.attivo { color: var(--ink); font-weight: 700; }
+  .salvato { position: fixed; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .salvato.on { opacity: .85; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<div class="salvato" id="salvato">Salvato</div>
+<nav class="tab" id="tab">
+  <button data-vista="seduta"><span>🏋️</span>Seduta</button>
+  <button data-vista="storico"><span>📈</span>Storico</button>
+  <button data-vista="gradini"><span>⚖️</span>Gradini</button>
+  <button data-vista="backup"><span>💾</span>Backup</button>
+</nav>
+<noscript>Per usare il registro serve JavaScript attivo.</noscript>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
